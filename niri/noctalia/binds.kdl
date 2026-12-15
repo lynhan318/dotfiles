@@ -201,24 +201,37 @@ binds { // === System & Overview ===
     MouseForward { focus-column-right; }
 
     // === Numbered Workspaces ===
-    Mod+1 { focus-workspace 1; }
-    Mod+2 { focus-workspace 2; }
-    Mod+3 { focus-workspace 3; }
-    Mod+4 { focus-workspace 4; }
-    Mod+5 { focus-workspace 5; }
+    // By name, not index. A bare index is relative to the focused monitor, so
+    // `focus-workspace 2` pressed on the laptop would land on the panel's
+    // second (dynamic) workspace instead of "2: dev" on the Samsung. Naming
+    // them pins the number to a workspace: Mod+1 is always the laptop,
+    // Mod+2..5 always the external screen, and niri switches monitors to get
+    // there. Still works when the Samsung is unplugged and everything has
+    // fallen back to the panel. Names are declared in ../config.kdl.
+    Mod+1 { focus-workspace "1: float"; }
+    Mod+2 { focus-workspace "2: dev"; }
+    Mod+3 { focus-workspace "3: web"; }
+    Mod+4 { focus-workspace "4: message"; }
+    Mod+5 { focus-workspace "5: misc"; }
+    // 6-9 have no named workspace, so these stay per-monitor indices. niri
+    // clamps an out-of-range index to the last workspace, so on the Samsung
+    // they all reach the empty workspace after "5: misc".
     Mod+6 { focus-workspace 6; }
     Mod+7 { focus-workspace 7; }
     Mod+8 { focus-workspace 8; }
     Mod+9 { focus-workspace 9; }
 
     // === Move to Numbered Workspaces ===
-    // Per-output, mirroring Mod+1..4 above: the column lands on workspace N of
-    // the screen it is already on, rather than being thrown to another monitor.
-    Mod+Shift+1 { move-column-to-workspace 1; }
-    Mod+Shift+2 { move-column-to-workspace 2; }
-    Mod+Shift+3 { move-column-to-workspace 3; }
-    Mod+Shift+4 { move-column-to-workspace 4; }
-    Mod+Shift+5 { move-column-to-workspace 5; }
+    // Same names as Mod+1..5, so the column follows the number across
+    // monitors: Mod+Shift+1 sends it to the laptop, Mod+Shift+2..5 to the
+    // Samsung, and focus follows it there. For "same monitor, next workspace"
+    // use Mod+Ctrl+U/I; for "other monitor, same slot" use Mod+Shift+Ctrl+H/L.
+    Mod+Shift+1 { move-column-to-workspace "1: float"; }
+    Mod+Shift+2 { move-column-to-workspace "2: dev"; }
+    Mod+Shift+3 { move-column-to-workspace "3: web"; }
+    Mod+Shift+4 { move-column-to-workspace "4: message"; }
+    Mod+Shift+5 { move-column-to-workspace "5: misc"; }
+    // 6-9: per-monitor indices, clamped like Mod+6..9 above.
     Mod+Shift+6 { move-column-to-workspace 6; }
     Mod+Shift+7 { move-column-to-workspace 7; }
     Mod+Shift+8 { move-column-to-workspace 8; }

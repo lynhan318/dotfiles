@@ -1,0 +1,41 @@
+engine = "whisper"
+# Voxtype: local push-to-talk dictation (Whisper). Omarchy's dictation tool.
+# Linked as ~/.config/voxtype -> ~/.dotfiles/voxtype.
+#
+# Hold Right Alt, speak, release: the text is typed into the focused window.
+#
+# Why Voxtype's own hotkey and not a niri bind: niri binds fire on key press
+# only, so they can start a recording but can't stop it on release. Voxtype
+# reads the key straight from /dev/input instead, which needs the user to be
+# in the `input` group (kevin already is). It doesn't grab the key, so apps
+# still see a Right Alt press/release.
+
+[hotkey]
+key = "RIGHTALT"
+mode = "push_to_talk"   # hold to record, release to transcribe
+
+[whisper]
+# Multilingual model (the .en models can't do Vietnamese). large-v3-turbo is
+# the accurate one and wants the GPU (Vulkan, Intel Arc here). If it is too
+# slow, drop to "small".
+model = "large-v3-turbo"
+# Auto-detect, but only between these two, so short clips don't get
+# mistaken for another language.
+language = ["en", "vi"]
+translate = false
+initial_prompt = "Mình đang dùng Claude Code để implement phần prompt, setup, deploy và test."
+
+[output]
+mode = "paste"           # type via wtype; falls back to the clipboard
+restore_clipboard = true
+
+[cohere]
+language = "vi"
+model = "cohere-transcribe-03-2026-Q4_K_M.gguf"
+
+[history]
+enabled = true
+
+[text]
+
+[text.replacements]

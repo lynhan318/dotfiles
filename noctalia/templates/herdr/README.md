@@ -34,9 +34,10 @@ Properties of the merge:
   dotfiles repo stays a symlink.
 - **Validated** with `herdr config check`; a config that fails to parse is
   rolled back and the hook exits non-zero.
-- **Reloads** the running server (`herdr server reload-config`), ignoring the
-  error when nothing is running. Only the default session's server is reloaded;
-  other sessions pick the colors up when they next start.
+- **Reloads every running session** (`herdr session list`, then
+  `herdr server reload-config` against each one's socket). A bare
+  `reload-config` would only reach the default session, so named sessions
+  would keep the old colors until restarted.
 - `PATH` gains `~/.local/bin` — herdr installs itself there, and Noctalia is
   started from niri's `spawn-at-startup` without it.
 
@@ -44,18 +45,46 @@ Properties of the merge:
 
 | herdr | Noctalia |
 | ----- | -------- |
-| `panel_bg` | `surface` |
+| `panel_bg` / `sidebar_bg` | `surface` |
 | `surface_dim` | `surface_container_lowest` |
 | `surface0` / `surface1` | `surface_container_low` / `surface_container` |
+| `active_row_bg` / `selection_bg` | `surface_container_high` / `surface_container_highest` |
 | `overlay0` / `overlay1` | `outline_variant` / `outline` |
 | `text` / `subtext0` | `on_surface` / `on_surface_variant` |
 | `accent` | `primary` |
 | `red` / `peach` | `error` / `tertiary` |
 | `green` `yellow` `blue` `teal` `mauve` | `terminal_normal_*` |
 
+herdr 0.9.5 has 19 tokens and all of them are set. A token left out falls back
+to the base theme, which is Catppuccin Mocha whatever the palette mode, so a
+missing one shows up as a dark patch in light mode. That is what happened to
+the sidebar's focused row before `active_row_bg` was added. After a herdr
+upgrade, compare against the `[theme.custom]` example in `herdr`'s default
+config.
+
 The ANSI-ish accents deliberately reuse the palette's terminal colors so herdr
 matches kitty. Note some palettes map several roles to nearby colors — with a
 warm palette, `peach` and `green` can land on the same value.
+
+## herdr-app
+
+The same template also themes herdr-app (the desktop app). herdr-app does have
+a themes directory, so this output needs no hook: `herdr-app.json` renders
+straight to `~/.config/herdr-app/themes/noctalia.json`, and
+`~/.config/herdr-app/settings.json` selects it with `"theme": "noctalia"`. The
+app reloads the file live.
+
+| herdr-app | Noctalia |
+| --------- | -------- |
+| `background` / `foreground` / `cursor` | `terminal_background` / `terminal_foreground` / `terminal_cursor` |
+| `selection` | `terminal_selection_bg` |
+| `ansi[0..15]` | `terminal_normal_*`, then `terminal_bright_*` |
+| `colors.accent` / `colors.accent_foreground` | `primary` / `on_primary` |
+| `colors.border` | `outline_variant` |
+
+herdr-app derives its other panel colors from these. Noctalia's catalog also
+ships a `herdr-app` community template that writes to the same path; leave it
+out of `community_ids` so the two don't race.
 
 ## Install
 

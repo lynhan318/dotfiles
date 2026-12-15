@@ -21,4 +21,10 @@ vim.opt.rtp:prepend(lazypath)
 require "core/options"
 require "core/autocmds"
 require "core/keymaps"
+require "core/multicursor"
+require "core/navigate"
 require("lazy").setup "plugins"
+
+-- ui2 (experimental since 0.12): messages and cmdline without the
+-- "Press ENTER" prompt. g< reopens the last message; delete to turn it off.
+require("vim._core.ui2").enable()

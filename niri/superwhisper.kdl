@@ -1,0 +1,7 @@
+// Written by Superwhisper whenever its shortcuts change; edits here are replaced.
+// Change the keys in Superwhisper's settings. niri's config.kdl includes this file.
+binds {
+    Ctrl+Super+X repeat=false hotkey-overlay-title="Superwhisper: start or stop dictation" { spawn "/home/kevin/.local/bin/superwhisper" "niri-key" "toggle"; }
+    F13 hotkey-overlay-title="Superwhisper: hold to dictate" { spawn "/home/kevin/.local/bin/superwhisper" "niri-key" "hold"; }
+    Shift+Escape repeat=false hotkey-overlay-title="Superwhisper: cancel dictation" { spawn "/home/kevin/.local/bin/superwhisper" "niri-key" "cancel"; }
+}

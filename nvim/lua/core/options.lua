@@ -14,9 +14,12 @@ vim.o.grepprg = "rg --vimgrep"
 vim.o.grepformat = "%f:%l:%c:%m"
 
 -----------------------------------------------------------
--- Folding (native treesitter foldexpr, set per-buffer in plugins/treesitter.lua)
+-- Folding: by indent, switched to the treesitter foldexpr for buffers with a
+-- parser (plugins/treesitter.lua)
 -----------------------------------------------------------
 vim.o.foldenable = true
+vim.o.foldmethod = "indent"
+vim.o.foldtext = "" -- keep syntax highlighting on the folded line
 vim.o.foldlevel = 99
 vim.o.foldlevelstart = 99
 vim.o.foldcolumn = "0"
@@ -36,6 +39,9 @@ opt.termguicolors = true -- Enable 24-bit RGB colors
 opt.laststatus = 3       -- Set global statusline
 opt.signcolumn = "yes"
 opt.relativenumber = true
+-- LSP progress shows in lualine and the terminal's progress bar
+-- (plugins/lspconfig), not in the cmdline as well.
+opt.messagesopt = "hit-enter,history:500,progress:"
 
 -----------------------------------------------------------
 -- Tabs, indent
@@ -49,7 +55,6 @@ opt.smartindent = true -- Autoindent new lines
 -- Memory, CPU
 -----------------------------------------------------------
 opt.hidden = true    -- Enable background buffers
-opt.history = 100    -- Remember N lines in history
 opt.updatetime = 250 -- ms to wait for trigger an event
 
 -----------------------------------------------------------

@@ -1,0 +1,5 @@
+// Extends the system rules with one local option (see ../symbols/superwhisper).
+! include %S/evdev
+
+! option = symbols
+  superwhisper:ralt_f13 = +superwhisper(ralt_f13)

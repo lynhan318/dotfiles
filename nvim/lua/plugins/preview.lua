@@ -1,7 +1,7 @@
 return {
     "rmagatti/goto-preview",
     dependencies = { "rmagatti/logger.nvim" },
-    event = "BufEnter",
+    event = "VeryLazy",
     opts = {
         width = 120, -- Width of the floating window
         height = 25, -- Height of the floating window

@@ -55,3 +55,9 @@ output "Samsung Electric Company LS27D80xU HNAX900140" {
         default-column-width { proportion 0.5; }
     }
 }
+
+output "ViewSonic Corporation TD1655 W3U253720449" {
+    mode "1920x1080@59.934"
+    scale 1
+    position x=4275 y=0
+}

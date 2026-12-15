@@ -38,3 +38,16 @@ map("n", "<leader>S", ":%s//g<Left><Left>", {
 map("n", "D", "<cmd>lua vim.diagnostic.open_float()<CR>")
 vim.keymap.set("n", "]q", "<cmd>cnext<CR>", { silent = true, desc = "Next qf entry" })
 vim.keymap.set("n", "[q", "<cmd>cprev<CR>", { silent = true, desc = "Prev qf entry" })
+-- `gr` is references (plugins/snack.lua). Neovim's default gr* maps make it wait
+-- 'timeoutlen' for a second key; rf, <leader>ca, gI and gy cover what they did.
+for _, lhs in ipairs { "grn", "grr", "gri", "grt", "grx", "gra" } do
+    pcall(vim.keymap.del, "n", lhs)
+end
+pcall(vim.keymap.del, "x", "gra")
+-- Built-in undo tree (0.12, opt-in package): toggles a side window.
+vim.keymap.set("n", "<leader>u", function()
+    if vim.fn.exists ":Undotree" == 0 then
+        vim.cmd.packadd "nvim.undotree"
+    end
+    vim.cmd.Undotree()
+end, { desc = "Undo tree" })

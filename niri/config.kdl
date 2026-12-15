@@ -50,7 +50,10 @@ input {
     keyboard {
         xkb {
             // Caps Lock acts as an extra Ctrl (no Caps Lock toggle at all).
-            options "ctrl:nocaps"
+            // Right Alt sends F13 (not Alt) so Superwhisper can use it as its
+            // hold-to-dictate key: niri can't bind a lone modifier. The option
+            // is defined in ~/.config/xkb/{rules/evdev,symbols/superwhisper}.
+            options "ctrl:nocaps,superwhisper:ralt_f13"
         }
         repeat-delay 280
         repeat-rate 40
@@ -104,7 +107,15 @@ input {
         dwt
         dwtp
     }
+    // External mice: no acceleration, the way gamers set them up (raw input,
+    // "Enhance pointer precision" off on Windows). The same hand movement
+    // always moves the pointer the same distance, so aim is repeatable; set
+    // speed with the mouse's DPI and in-game sensitivity instead. accel-speed
+    // under "flat" is a constant multiplier (0 = 1:1). The touchpad keeps its
+    // own adaptive curve above.
     mouse {
+        accel-profile "flat"
+        accel-speed 0.0
     }
     trackpoint {
     }
@@ -187,27 +198,44 @@ hotkey-overlay {
     skip-at-startup
 }
 
-// Workspaces 1-4 live on the main screen (Samsung); the Yoga panel holds
-// exactly one, workspace 5. niri falls back to the only connected output when
-// the Samsung is unplugged.
+// Workspace 1 is the Yoga panel's only workspace; 2-5 live on the main screen
+// (Samsung). The numbering follows the physical layout — panel on the left,
+// Samsung on the right — and Mod+N / Mod+Shift+N in noctalia/binds.kdl target
+// these *names*, so Mod+1 always lands on the laptop and Mod+2..5 on the
+// external screen regardless of which monitor currently has focus.
+//
+// When the Samsung is unplugged niri parks its workspaces on the panel and
+// moves them back when it reconnects; the name binds keep working throughout.
 //
 // Note: open-on-output only applies when a workspace is first created, so
 // reordering these takes effect on the next niri restart — a config reload
-// leaves already-open workspaces where they are.
-workspace "1: dev" {
-    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
-}
-workspace "2: web" {
-    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
-}
-workspace "3: message" {
-    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
-}
-workspace "4: misc" {
-    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
-}
-workspace "5: float" {
+// leaves already-open workspaces where they are. Renaming is different: a
+// reload *unnames* the old workspace and creates a fresh empty one, so rename
+// live first (`niri msg action set-workspace-name --workspace OLD NEW`) and
+// only then edit this file.
+workspace "1: float" {
     open-on-output "eDP-1"
+}
+workspace "2: dev" {
+    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
+}
+workspace "3: web" {
+    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
+}
+workspace "4: message" {
+    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
+}
+workspace "5: misc" {
+    open-on-output "Samsung Electric Company LS27D80xU HNAX900140"
+}
+
+// Closing the lid with the Samsung attached turns the panel off, and niri moves
+// "1: float" onto the Samsung *after* 2-5, so the bar would read 2 3 4 5 1.
+// The script moves it back to the front; opening the lid still returns it to
+// the panel. Nothing is needed for lid-open.
+switch-events {
+    // switch-events take only `spawn` (no spawn-sh); bash expands the ~.
+    lid-close { spawn "bash" "-c" "~/.dotfiles/niri/scripts/lid-workspace.sh"; }
 }
 prefer-no-csd
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
@@ -295,7 +323,7 @@ window-rule {
     default-window-height { proportion 0.75; }
 }
 
-// Chat apps always open on workspace 4
+// Chat apps always open on the message workspace (4, on the Samsung)
 window-rule {
     match app-id=r#"^telegram-desktop$"#
     match app-id=r#"^org\.telegram\.desktop$"#
@@ -303,7 +331,7 @@ window-rule {
     match app-id=r#"^slack$"#
     match app-id=r#"^discord$"#
     match app-id=r#"^Discord$"#
-    open-on-workspace "3: message"
+    open-on-workspace "4: message"
 }
 window-rule {
     match app-id="com.mitchellh.ghostty"
@@ -406,3 +434,6 @@ include "noctalia/colors-override.kdl"
 // optional=true (niri 26.04) because the file does not exist until the plugin
 // has saved once, e.g. on a fresh clone.
 include optional=true "displays-generated.kdl"
+
+// Superwhisper's dictation shortcuts. Change them in Superwhisper's settings.
+include optional=true "superwhisper.kdl" // superwhisper: managed shortcuts

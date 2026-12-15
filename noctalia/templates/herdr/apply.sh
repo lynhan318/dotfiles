@@ -89,5 +89,12 @@ if ! herdr config check >/dev/null 2>&1; then
     exit 1
 fi
 
-# Only meaningful when a server is up; harmless otherwise.
-herdr server reload-config >/dev/null 2>&1 || true
+# Reload every running session, not just the default one: a bare
+# `herdr server reload-config` only reaches the default session's socket, so
+# named sessions (e.g. the one the Noctalia bar attaches to) would keep the old
+# colors until restarted. `session list` prints: name status directory socket.
+herdr session list 2>/dev/null |
+    awk 'NR > 1 && $2 == "running" { print $NF }' |
+    while read -r socket; do
+        HERDR_SOCKET_PATH="$socket" herdr server reload-config >/dev/null 2>&1 || true
+    done

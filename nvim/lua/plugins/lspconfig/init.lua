@@ -55,9 +55,11 @@ return {
         vim.lsp.enable "rust_analyzer"
         vim.lsp.enable "jsonls"
         vim.lsp.config("jsonls", {
-            on_new_config = function(new_config)
-                new_config.settings.json.schemas = new_config.settings.json.schemas or {}
-                vim.list_extend(new_config.settings.json.schemas, require("schemastore").json.schemas())
+            -- SchemaStore's catalogue (package.json, tsconfig.json, ...), loaded when
+            -- the server starts. Not `on_new_config`: that was nvim-lspconfig's
+            -- legacy hook, and vim.lsp.config never calls it.
+            before_init = function(_, config)
+                config.settings.json.schemas = require("schemastore").json.schemas()
             end,
             settings = {
                 json = {
@@ -165,7 +167,7 @@ return {
                     group = vim.api.nvim_create_augroup("svelte_ondidchangetsorjsfile", { clear = true }),
                     callback = function(ctx)
                         -- Here use ctx.match instead of ctx.file
-                        client.notify("$/onDidChangeTsOrJsFile", { uri = ctx.match })
+                        client:notify("$/onDidChangeTsOrJsFile", { uri = ctx.match })
                     end,
                 })
             end
@@ -227,6 +229,30 @@ return {
                         vim.lsp.inlay_hint.enable(not enabled, { bufnr = buffer })
                     end, { buffer = buffer, desc = "LSP: Toggle inlay hints" })
                 end
+            end,
+        })
+
+        -- LSP work ($/progress: tsc loading a project, rust-analyzer indexing) as
+        -- 0.12 progress messages: Ghostty draws them as a native progress bar
+        -- (OSC 9;4) and lualine reads them through vim.ui.progress_status(). The
+        -- cmdline copy is off ('messagesopt' in core/options.lua).
+        vim.api.nvim_create_autocmd("LspProgress", {
+            group = vim.api.nvim_create_augroup("lsp_progress", { clear = true }),
+            callback = function(args)
+                local value = args.data.params.value
+                local client = vim.lsp.get_client_by_id(args.data.client_id)
+                if not client or type(value) ~= "table" then
+                    return
+                end
+                local done = value.kind == "end"
+                vim.api.nvim_echo({ { value.message or value.title or "" } }, false, {
+                    id = ("lsp.progress.%d.%s"):format(client.id, tostring(args.data.params.token)),
+                    kind = "progress",
+                    source = client.name,
+                    title = value.title,
+                    status = done and "success" or "running",
+                    percent = done and 100 or value.percentage,
+                })
             end,
         })
     end,

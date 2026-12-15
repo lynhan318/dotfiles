@@ -24,7 +24,8 @@ switch_workspace = "prefix+1..9"
 focus_agent = "prefix+shift+1..9"
 reload_config = "prefix+r"
 resize_mode = "prefix+shift+r"
-workspace_picker = "prefix+p"
+workspace_picker = "prefix+w"
+goto = "prefix+p"   # built-in search (then /), covers all connected machines
 next_tab = ["prefix+n", "ctrl+shift+right"]
 previous_tab = "ctrl+shift+left"
 split_vertical = "prefix+v"
@@ -87,6 +88,20 @@ type = "plugin_action"
 command = "vim-herdr-navigation.right"
 description = "navigate right (vim/herdr)"
 
+# herdr-nvim (github.com/ChmaraX/herdr-nvim): per-tab nvim sidebar + file
+# picker. The nvim half (annotations) is in nvim/lua/plugins/herdr-nvim.lua.
+[[keys.command]]
+key = "prefix+e"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.toggle"
+description = "nvim sidebar"
+
+[[keys.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.pick-file"
+description = "open file from agent output"
+
 [experimental]
 pane_history = true
 
@@ -101,11 +116,17 @@ pane_history = true
 [theme.custom]
 # Backgrounds, dim -> elevated
 panel_bg    = "#2d353b"
+sidebar_bg  = "#2d353b"
 surface_dim = "#30383e"
 surface0    = "#353e44"
 surface1    = "#3d484d"
+# Highlighted rows: the focused workspace/agent in the sidebar, then a text
+# selection. Left unset these fall back to Catppuccin Mocha's dark #1e1e2e /
+# #313244 and turn into black bars on a light palette.
+active_row_bg = "#465358"
+selection_bg  = "#4f5d64"
 # Muted borders and comments
-overlay0    = "#555c54"
+overlay0    = "#7a8478"
 overlay1    = "#7a8478"
 # Foreground
 text        = "#d3c6aa"

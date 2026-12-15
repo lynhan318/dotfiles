@@ -1,0 +1,10 @@
+// Right Alt sends F13 instead of Alt, so niri can bind it on its own
+// (Superwhisper hold-to-dictate). Enabled by the "superwhisper:ralt_f13"
+// option in ~/.dotfiles/niri/config.kdl. `replace` also drops its Alt modifier.
+partial function_keys
+xkb_symbols "ralt_f13" {
+    replace key <RALT> {
+        type[Group1] = "ONE_LEVEL",
+        symbols[Group1] = [ F13 ]
+    };
+};

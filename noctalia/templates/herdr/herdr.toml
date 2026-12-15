@@ -8,9 +8,15 @@
 [theme.custom]
 # Backgrounds, dim -> elevated
 panel_bg    = "{{colors.surface.default.hex}}"
+sidebar_bg  = "{{colors.surface.default.hex}}"
 surface_dim = "{{colors.surface_container_lowest.default.hex}}"
 surface0    = "{{colors.surface_container_low.default.hex}}"
 surface1    = "{{colors.surface_container.default.hex}}"
+# Highlighted rows: the focused workspace/agent in the sidebar, then a text
+# selection. Left unset these fall back to Catppuccin Mocha's dark #1e1e2e /
+# #313244 and turn into black bars on a light palette.
+active_row_bg = "{{colors.surface_container_high.default.hex}}"
+selection_bg  = "{{colors.surface_container_highest.default.hex}}"
 # Muted borders and comments
 overlay0    = "{{colors.outline_variant.default.hex}}"
 overlay1    = "{{colors.outline.default.hex}}"

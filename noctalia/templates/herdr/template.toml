@@ -9,3 +9,10 @@ input_path = "herdr.toml"
 # inside the same config.toml that holds keybindings, terminal and UI settings.
 output_path = "$XDG_CONFIG_HOME/herdr/noctalia-theme.toml"
 post_hook = "bash '{{ config_dir }}/apply.sh'"
+
+# herdr-app (the desktop app) reads whole theme files from its themes/ folder,
+# so it needs no hook: ~/.config/herdr-app/settings.json selects "noctalia" and
+# the app reloads the file live when it changes.
+[templates.herdr-app-theme]
+input_path = "herdr-app.json"
+output_path = "$XDG_CONFIG_HOME/herdr-app/themes/noctalia.json"

@@ -35,15 +35,28 @@ return {
                     if not ok then return end
                     -- Indent (experimental but stable enough on 0.12).
                     vim.bo[ev.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-                    -- Folds via treesitter.
-                    vim.wo.foldexpr = "v:lua.vim.treesitter.foldexpr()"
                 end,
             })
 
-            -- Minimal incremental selection replacement (master had this as a module).
-            local function tsnode_under_cursor()
-                return vim.treesitter.get_node()
-            end
+            -- Folds via treesitter. Fold options are window-local, so this also
+            -- runs when an already-loaded buffer is shown in a window.
+            vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+                group = vim.api.nvim_create_augroup("user_treesitter_folds", { clear = true }),
+                callback = function(ev)
+                    if ev.buf ~= vim.api.nvim_get_current_buf() then
+                        return
+                    end
+                    if vim.treesitter.highlighter.active[ev.buf] then
+                        vim.wo[0][0].foldmethod = "expr"
+                        vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+                    end
+                end,
+            })
+
+            -- Incremental selection is built in since 0.12: |v_an| grows to the
+            -- parent node, |v_in| shrinks back, and both fall back to the LSP's
+            -- selectionRange where there is no parser. <CR> starts on the node
+            -- under the cursor, <Tab>/<S-Tab> grow and shrink.
             vim.keymap.set("n", "<CR>", function()
                 -- In special buffers (quickfix, help, etc.) keep the native <CR>:
                 -- e.g. in the quickfix list, Enter must jump to the item.
@@ -52,20 +65,10 @@ return {
                     vim.api.nvim_feedkeys(cr, "n", false)
                     return
                 end
-                local n = tsnode_under_cursor(); if not n then return end
-                local r1, c1, r2, c2 = n:range()
-                vim.fn.setpos("'<", { 0, r1 + 1, c1 + 1, 0 })
-                vim.fn.setpos("'>", { 0, r2 + 1, c2, 0 })
-                vim.cmd("normal! gv")
+                vim.api.nvim_feedkeys("van", "m", false)
             end, { desc = "TS init selection" })
-            vim.keymap.set("x", "<Tab>", function()
-                local n = tsnode_under_cursor(); if not n then return end
-                local p = n:parent() or n
-                local r1, c1, r2, c2 = p:range()
-                vim.fn.setpos("'<", { 0, r1 + 1, c1 + 1, 0 })
-                vim.fn.setpos("'>", { 0, r2 + 1, c2, 0 })
-                vim.cmd("normal! gv")
-            end, { desc = "TS expand selection" })
+            vim.keymap.set("x", "<Tab>", "an", { remap = true, desc = "TS expand selection" })
+            vim.keymap.set("x", "<S-Tab>", "in", { remap = true, desc = "TS shrink selection" })
         end,
     },
 

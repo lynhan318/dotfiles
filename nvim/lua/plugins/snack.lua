@@ -75,10 +75,7 @@ return {
         { "<leader>bd", function() Snacks.bufdelete() end,                   desc = "Delete Buffer" },
         { "<leader>sd", function() Snacks.picker.diagnostics_buffer() end,   desc = "Buffer Diagnostics" },
 
-        { "<c-p>",      function() Snacks.picker.files() end,                desc = "Smart Find Files" },
         { "<c-b>",      function() Snacks.picker.buffers() end,              desc = "Buffers" },
-        { "<c-g>",      function() Snacks.picker.grep() end,                 desc = "Grep" },
-        { "<c-s>",      function() Snacks.picker.grep_word() end,            desc = "Visual selection or word", mode = { "n", "x" } },
         { "<c-q>",      function() Snacks.picker.qflist() end,               desc = "Quickfix List" },
         { "<leader>e",  function(opts) Snacks.explorer.open(opts) end,       desc = "Reveal File Explorer" },
         { "<leader>lg", function() Snacks.lazygit() end,                     desc = "LazyGit" },

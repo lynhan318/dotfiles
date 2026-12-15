@@ -261,6 +261,14 @@ return {
                 },
                 lualine_x = {
                     {
+                        -- LSP work in flight, as "avg%(count)": the progress
+                        -- messages plugins/lspconfig emits from LspProgress.
+                        function()
+                            return vim.ui.progress_status()
+                        end,
+                        color = fg("Comment"),
+                    },
+                    {
                         function()
                             return icons.misc.debug .. require("dap").status()
                         end,
