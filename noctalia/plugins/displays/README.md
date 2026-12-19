@@ -8,7 +8,7 @@ Open it with `noctalia msg panel-toggle kevin/displays:panel`, from the
 control-center tile, or bind it in niri:
 
 ```kdl
-Mod+P hotkey-overlay-title="Displays" { spawn "noctalia" "msg" "panel-toggle" "kevin/displays:panel"; }
+Mod+Ctrl+P hotkey-overlay-title="Displays" { spawn "noctalia" "msg" "panel-toggle" "kevin/displays:panel"; }
 ```
 
 ## What it does
@@ -67,16 +67,18 @@ back to its connector, which is stable anyway.
   depends on the width of the one before it.
 - Panel scripts hot-reload: edit `panel.luau` and reopen the panel. Only
   `plugin.toml` changes need a Noctalia restart.
-- `runAsync`'s argv form needs `plugin_api >= 24`; this plugin targets 5 and
-  builds shell-quoted command strings instead, so it runs on older hosts.
+- The manifest declares `plugin_api = 43`, the level that introduced the
+  container colour roles (`surface_container`). The old `surface_variant` and
+  `outline` names were retired in Noctalia 5.4.0 and only survive as
+  deprecated aliases.
+- Commands are still built as shell-quoted strings rather than with
+  `runAsync`'s argv form (available since API 24): one quoting helper covers
+  every niri call, and switching would change nothing you can see.
 
 ## Install
 
-```sh
-ln -sfn ~/.dotfiles/noctalia/plugins/displays \
-    ~/.local/state/noctalia/plugins/materialized/community/displays
-```
-
-Then add `kevin/displays` to `[plugins] enabled` in
-`~/.local/state/noctalia/settings.toml` and restart Noctalia. (`noctalia msg
-plugins enable` only resolves plugins that exist in a remote source catalog.)
+Nothing to link. `~/.dotfiles/noctalia/config.toml` declares this repo's
+`plugins/` folder as a `path` source named `dotfiles`, the folder name gives the
+id (`plugins/displays` → `kevin/displays`), and `kevin/displays` is in
+`[plugins] enabled` in `~/.dotfiles/noctalia/settings.toml`. See
+`../../README.md` for the whole restore.

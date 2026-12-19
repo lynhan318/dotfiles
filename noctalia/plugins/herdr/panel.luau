@@ -26,10 +26,11 @@ local HERDR_ENV_STRIP = "env"
   .. " -u HERDR_WORKSPACE_ID"
   .. " "
 
---- runAsync's argv-table form needs a newer plugin_api than this targets; the
---- string form runs through /bin/sh -c and works everywhere, so commands are
---- assembled by hand. Single-quoted with the '\'' escape — session names are
---- constrained, but a session_dir or a re-pointed binary path is not.
+--- runAsync's argv-table form exists at this plugin_api, but the attach call
+--- needs a shell anyway — PATH_FIX, the trailing `&` and the redirections are
+--- all sh syntax — so commands are assembled as strings for /bin/sh -c.
+--- Single-quoted with the '\'' escape — session names are constrained, but a
+--- session_dir or a re-pointed binary path is not.
 local function quote(value)
   return "'" .. string.gsub(tostring(value), "'", "'\\''") .. "'"
 end
@@ -175,7 +176,7 @@ local function sessionRow(session)
     gap = 2,
     padding = 8,
     radius = 10,
-    fill = "surface_variant/0.35",
+    fill = "surface_container/0.35",
     onClick = function()
       attach(session)
     end,

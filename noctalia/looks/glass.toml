@@ -1,0 +1,65 @@
+# Glass look for Noctalia: translucent, blurred, square-cornered, floating bar.
+#
+# Included from ../config.toml. Switch looks by pointing that include at
+# flat.toml instead. The niri half of the look is niri/noctalia/glass.kdl.
+#
+# Blur itself is drawn by niri. Noctalia only publishes the shapes to blur
+# (`compositor_blur`) and draws its surfaces translucent enough to see it.
+# Keep these keys out of settings.toml: it loads last and would win.
+#
+# One part of the look can't live here: the capsule groups'
+# `opacity` sits inside the [[bar.*.capsule_group]] arrays in settings.toml
+# (0.45 for glass, 1.0 for flat), because an array of tables can't be
+# partially overridden from another file.
+
+[shell]
+# Square everywhere (panels, toasts, OSD, cards), matching niri's square
+# windows. Noctalia's default would be 1.0, a 12 px radius.
+corner_radius_scale = 0.0
+
+[shell.panel]
+# Translucent panels and cards: the control center, launcher and others.
+transparency_mode = "glass"
+border_width = 1.0
+shadow = true
+
+[shell.shadow]
+direction = "down"
+alpha = 0.55
+
+# Both bars float: a 4 px margin from the screen edge and the ends, the same as
+# niri's window gaps (niri/noctalia/layout.kdl), so the bar's edges line up with
+# the windows'. Change both together. Square like the windows, with a hairline
+# edge so the pane reads as glass against the blurred wallpaper. 0.55 keeps the clock and the widgets legible over a busy
+# wallpaper. Below about 0.45 the text starts to fight it.
+[bar.MainBar]
+background_opacity = 0.55
+compositor_blur = true
+radius = 0
+margin_edge = 4
+margin_ends = 4
+shadow = true
+border = "outline_variant"
+border_width = 1.0
+
+[bar.Secondary]
+background_opacity = 0.55
+compositor_blur = true
+radius = 0
+margin_edge = 4
+margin_ends = 4
+shadow = true
+border = "outline_variant"
+border_width = 1.0
+
+[dock]
+background_opacity = 0.55
+compositor_blur = true
+
+# Toasts and OSD open over windows, which niri blurs for real (non-xray). They
+# carry more text than the bar, so they are a little more opaque.
+[notification]
+background_opacity = 0.72
+
+[osd]
+background_opacity = 0.72

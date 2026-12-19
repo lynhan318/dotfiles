@@ -121,19 +121,23 @@ input {
     }
 }
 
-// Draw Noctalia's wallpaper into niri's backdrop, so the overview (Mod+Tab)
+// Draw Noctalia's wallpaper into niri's backdrop, so the overview (Mod+Escape)
 // shows the wallpaper behind the workspace thumbnails instead of a flat color.
+// This is option 2 ("stationary wallpaper") in Noctalia's niri guide; it pairs
+// with `background-color "transparent"` in noctalia/colors.kdl and with
+// Noctalia's own [backdrop] left disabled (its default).
 // Verify the namespace with `niri msg layers` if a Noctalia update renames it.
 layer-rule {
     match namespace="^noctalia-wallpaper$"
     place-within-backdrop true
 }
 
-// Background blur, new in niri 26.04. This block is tuning only — blur is
-// opt-in per window/layer rule below, via `background-effect`. The values are
-// niri's own defaults, spelled out so they are visible to tune: `passes` and
-// `offset` together set the radius, `noise` hides banding, `saturation` lifts
-// the colour of what shows through.
+// Background blur, new in niri 26.04. This block is tuning only: it sets how
+// blur looks wherever something asks for it. The values are niri's own
+// defaults, spelled out so they are visible to tune: `passes` and `offset`
+// together set the radius, `noise` hides banding, `saturation` lifts the colour
+// of what shows through. The glass look (noctalia/glass.kdl, included near the
+// end) overrides them with a softer, more saturated frost.
 blur {
     passes 3
     offset 3.0
@@ -141,34 +145,45 @@ blur {
     saturation 1.5
 }
 
-// Noctalia draws its bars and panels at background_opacity 0.88, so there is
-// something to see through and blur is worth paying for.
+// Noctalia requests blur itself over ext-background-effect, shaped to what it
+// actually draws, and only where its own settings want it: `compositor_blur`
+// on each bar and on the dock, `[shell.panel] transparency_mode` for panels.
+// So nothing here says `blur true`. Noctalia is the single switch. To get
+// see-through bars, lower the bar's `background_opacity` in Noctalia and leave
+// its `compositor_blur` on.
 //
-// The namespaces are matched exactly, not by a `^noctalia-` prefix, because two
-// of its surfaces must NOT be blurred: `noctalia-wallpaper` is the wallpaper
+// This used to force `blur true` on the bars and panel, on the assumption that
+// they were drawn at background_opacity 0.88. In Noctalia 5.x they are not: the
+// bar default is 1.0 and panels default to "solid", and MainBar has
+// compositor_blur = false on top of that. niri was rendering a non-xray blur
+// behind fully opaque surfaces and overriding the shell's own off switch.
+//
+// What is left only turns xray off. niri turns xray on by default whenever blur
+// is on: it samples a blurred copy of the wallpaper instead of the live scene.
+// That is much cheaper, but a panel opened over a window would show blurred
+// wallpaper rather than the window. niri calls non-xray experimental (it drops
+// out during open/close animations). Delete the rule to go back.
+//
+// The namespaces are listed, not matched by a bare `^noctalia-` prefix, because
+// two surfaces must stay out of it: `noctalia-wallpaper` is the wallpaper
 // itself (see above), and `noctalia-panel-click-shield` is a transparent
-// full-screen click catcher — blurring that one would blur the whole screen.
-//
-// niri turns xray on by default whenever blur is on: it samples a blurred copy
-// of the wallpaper instead of the live scene. That is much cheaper, but a panel
-// opened over a window would show blurred wallpaper rather than the window, so
-// it is switched off here. niri calls non-xray experimental — it drops out
-// during open/close animations. Delete the `xray false` lines to go back.
+// full-screen click catcher. The list is the one in Noctalia's niri guide, plus
+// window-switcher, minus the bars: a bar has its own reserved strip with only
+// the wallpaper behind it, so xray (one shared blurred wallpaper) looks
+// identical there and costs nothing per frame. Everything listed opens over
+// windows. Check `niri msg layers` while a surface is open if a release renames
+// one.
 layer-rule {
-    match namespace="^noctalia-bar-"
-    match namespace="^noctalia-panel$"
+    match namespace="^noctalia-(notification|dock|panel|attached-panel|osd|window-switcher)$"
     background-effect {
-        blur true
         xray false
     }
 }
 
-// Noctalia asks for blur on its other surfaces itself (via ext-background-effect,
-// shaped to the visible toast/popup rather than the whole surface), so this rule
-// only turns xray off for them and does not add `blur true`. Namespaces are the
-// ones Noctalia's niri docs list; check `niri msg layers` while one is open.
+// Vicinae (Mod+D) asks for its own blur over ext-background-effect, shaped to
+// its window. It opens over windows, so it gets real blur too.
 layer-rule {
-    match namespace="^noctalia-(notification|dock|attached-panel|osd|window-switcher)$"
+    match namespace="^vicinae"
     background-effect {
         xray false
     }
@@ -396,11 +411,18 @@ recent-windows {
     }
 }
 
+// The window being screencast (Mod+Shift+C) gets a solid red border, focused
+// or not, so it is always obvious what is being shared. A border, not the
+// focus ring: the glass look turns the focus ring off, and a focus ring only
+// ever showed on the focused window anyway. `on` because niri's border is off
+// by default, which keeps this working under the flat look too.
 window-rule {
     match is-window-cast-target=true
 
-    focus-ring {
-        active-gradient from="#f38ba8ee" to="#cc241dee" angle=45
+    border {
+        on
+        active-color "#cc241d"
+        inactive-color "#cc241d"
     }
 }
 window-rule {
@@ -421,6 +443,13 @@ include "noctalia.kdl"
 // Must come after noctalia.kdl: that file is generated and would otherwise
 // win the colour properties it declares.
 include "noctalia/colors-override.kdl"
+
+// Glass look: blur, shadows, accent border, no focus ring. glass.kdl is
+// hand-written; glass-colors.kdl is rendered by Noctalia from the palette
+// (optional=true so a fresh clone validates before the first render).
+// Comment out both lines to go back to the flat look.
+include "noctalia/glass.kdl"
+include optional=true "glass-colors.kdl"
 
 // Output geometry — written by the Noctalia "displays" plugin, which keys each
 // monitor by its make/model/serial so a dock renaming the connector (DP-2 one

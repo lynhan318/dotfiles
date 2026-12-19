@@ -1,0 +1,316 @@
+config_version = 20
+
+[bar]
+order = [ "MainBar", "Secondary" ]
+
+    [bar.MainBar]
+    capsule_thickness = 0.8299999851733446
+    center = [ "clock", "media" ]
+    end = [ "group:g1", "group:g3", "tray", "notifications", "session" ]
+    padding = 16
+    scale = 0.9500000067055225
+    start = [ "workspaces", "lid-guard", "recorder", "display-settings-widget", "group:g2" ]
+    thickness = 27
+
+        [bar.MainBar.monitor.DP-2]
+        enabled = false
+
+        [bar.MainBar.monitor.HDMI-A-1]
+        enabled = false
+        position = "top"
+        scale = 1.0000000074505806
+
+        [bar.MainBar.monitor.eDP-1]
+
+        [[bar.MainBar.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        enabled = true
+        fill = "surface_container"
+        id = "g1"
+        members = [ "sysmon", "ram", "temp" ]
+        opacity = 0.45
+        padding = 6.0
+
+        [[bar.MainBar.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        enabled = true
+        fill = "surface_container"
+        id = "g2"
+        members = [ "mini-docker", "Herdr-Dev-Workspace" ]
+        opacity = 0.45
+        padding = 6.0
+
+        [[bar.MainBar.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        enabled = true
+        fill = "surface_container"
+        id = "g3"
+        members = [ "brightness", "bluetooth", "volume", "battery" ]
+        opacity = 0.45
+        padding = 6.0
+
+    [bar.Secondary]
+    concave_edge_corners = false
+    end = [ "group:g1", "theme_mode", "tray", "clipboard", "session" ]
+    start = [ "Herdr-Dev-Workspace", "wallpaper", "workspaces", "mini_docker_2" ]
+    thickness = 31
+
+        [bar.Secondary.monitor.DP-2]
+
+        [bar.Secondary.monitor.HDMI-A-1]
+
+        [bar.Secondary.monitor.eDP-1]
+        enabled = false
+
+        [[bar.Secondary.capsule_group]]
+        accordion = false
+        accordion_direction = "end"
+        enabled = true
+        fill = "surface_container"
+        id = "g1"
+        members = [ "temp", "sysmon", "cpu" ]
+        opacity = 0.45
+        padding = 6.0
+
+[calendar]
+
+[control_center.calendar]
+show_events_card = false
+
+[control_center.media]
+show_visualizer = false
+
+[dock]
+auto_hide = true
+icon_size = 25
+launcher_position = "start"
+reserve_space = false
+show_dots = true
+
+[hot_corners]
+delay_ms = 200
+enabled = true
+
+    [hot_corners.top_left]
+    action = "command"
+    command = "niri msg action open-overview"
+
+[location]
+address = "Ho Chi Minh"
+sunrise = "07:30"
+sunset = "19:00"
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = [ "lockscreen-login-box@DP-2", "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@eDP-1" ]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 1280.0
+    cy = 1080.0
+    output = "DP-2"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 1280.0
+    cy = 1258.0
+    output = "HDMI-A-1"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@HDMI-A-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 857.0
+    cy = 890.000244140625
+    output = "eDP-1"
+    placement_height = 1072.0
+    placement_width = 1714.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_media_controls = true
+        show_password_reveal = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+[nightlight]
+enabled = true
+
+[notification]
+
+[osd]
+
+[plugins]
+enabled = [ "kevin/herdr", "kevin/displays", "noctalia/screen_recorder", "8bury/mini-docker", "8bury/lid-guard" ]
+
+[shell]
+avatar_path = "/home/kevin/Downloads/photo_2026-08-28_11-59-05.jpg"
+button_borders = false
+card_borders = false
+font_family = "FantasqueSansM Nerd Font"
+input_borders = false
+panel_anchor_bar = "MainBar"
+popup_borders = false
+
+    [shell.animation]
+    speed = 1.1000000163912773
+
+    [shell.greeter_sync]
+    auto_sync = true
+
+    [shell.launcher.providers.calculator]
+    prefix = ""
+
+    [shell.screenshot]
+    directory = "/home/kevin/Pictures"
+
+[theme]
+builtin = "Ayu"
+community_palette = "Everforest Alt"
+mode = "dark"
+shell_mode = "dark"
+source = "community"
+wallpaper_scheme = "m3-fruit-salad"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "gtk4", "ghostty", "kitty", "niri", "qt" ]
+    community_ids = [ "telegram", "neovim", "obsidian", "vicinae", "obs", "zathura", "bat", "yazi", "brave" ]
+
+[wallpaper]
+directory = "/home/kevin/.dotfiles/wallpapers"
+directory_dark = "/home/kevin/.dotfiles/wallpapers"
+directory_light = "/home/kevin/.dotfiles/wallpapers"
+
+    [wallpaper.default]
+    path = "/home/kevin/.dotfiles/wallpapers/4259846_91284.jpg"
+
+    [wallpaper.last]
+    path = "/home/kevin/.dotfiles/wallpapers/4259846_91284.jpg"
+
+    [wallpaper.monitors.DP-2]
+    path = "/home/kevin/.dotfiles/wallpapers/4259846_91284.jpg"
+
+    [wallpaper.monitors.HDMI-A-1]
+    path = "/home/kevin/.dotfiles/wallpapers/4259846_91284.jpg"
+
+    [wallpaper.monitors.eDP-1]
+    path = "/home/kevin/.dotfiles/wallpapers/4259846_91284.jpg"
+
+    [[wallpaper.favorite]]
+    path = "/home/kevin/.dotfiles/wallpapers/japan.jpg"
+    theme_mode = "auto"
+
+    [[wallpaper.favorite]]
+    community_palette = "Everforest Alt"
+    palette_source = "community"
+    path = "/home/kevin/.dotfiles/wallpapers/wallpaper_everforest.png"
+    theme_mode = "dark"
+
+    [[wallpaper.favorite]]
+    path = "/home/kevin/.dotfiles/wallpapers/4259846_91284.jpg"
+    theme_mode = "dark"
+
+[widget.Herdr-Dev-Workspace]
+glyph = "terminal-2"
+type = "custom_button"
+
+    [widget.Herdr-Dev-Workspace.actions]
+    left = "exec ghostty --class=local.maximized.herdr  -e /home/kevin/.local/bin/herdr session attach canvize"
+    right = "exec noctalia msg panel-toggle kevin/herdr:panel"
+
+[widget.display-settings-widget]
+glyph = "screen-share"
+type = "custom_button"
+
+    [widget.display-settings-widget.actions]
+    left = "exec noctalia msg panel-toggle kevin/displays:panel"
+
+[widget.lid-guard]
+type = "8bury/lid-guard:lid-guard"
+
+[widget.mini-docker]
+type = "8bury/mini-docker:mini-docker"
+
+[widget.mini_docker_2]
+type = "8bury/mini-docker:mini-docker"
+
+[widget.recorder]
+type = "noctalia/screen_recorder:recorder"
+
+[widget.sysmon]
+stat = "ram_pct"
+
+[widget.workspaces]
+empty_color = "on_surface"
+hide_when_empty = true
+label_source = "name"
+occupied_color = "tertiary"
+pill_scale = 0.75
+show_labels = true

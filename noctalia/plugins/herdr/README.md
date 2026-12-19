@@ -49,7 +49,10 @@ moment you restart the shell by hand from a herdr window, and then every session
 opened from this panel dies on arrival. The spawn clears them with `env -u`.
 
 **`ui.scroll` needs `plugin_api >= 9`.** At 5 the panel renders as a 0x0 surface
-with nothing logged at all, which is a thoroughly unpleasant thing to debug.
+with nothing logged at all, which is a thoroughly unpleasant thing to debug. The
+manifest now declares 43, because the row background uses the
+`surface_container` colour role: Noctalia 5.4.0 retired `surface_variant` and
+`outline` as role names, and the replacements need API 43.
 
 ## Settings
 
@@ -70,22 +73,16 @@ something else may need `panel.luau` adjusted.
 
 ## Install
 
-Noctalia discovers plugins from `~/.local/state/noctalia/plugins/materialized/`,
-so symlink this directory in and add the id to the enabled list:
+Nothing to link. `~/.dotfiles/noctalia/config.toml` declares this repo's
+`plugins/` folder as a `path` source named `dotfiles`, and the folder name gives
+the id (`plugins/herdr` → `kevin/herdr`). `"kevin/herdr"` is in
+`[plugins] enabled` in `~/.dotfiles/noctalia/settings.toml`, which
+`~/.local/state/noctalia/settings.toml` symlinks to. See `../../README.md`.
 
-```sh
-ln -sfn ~/.dotfiles/noctalia/plugins/herdr \
-        ~/.local/state/noctalia/plugins/materialized/community/herdr
-```
+It used to be symlinked into `~/.local/state/noctalia/plugins/materialized/`.
+Don't go back to that: the folder is Noctalia's own export cache for git
+sources.
 
-Then add `"kevin/herdr"` to `[plugins] enabled` in
-`~/.local/state/noctalia/settings.toml` and restart the shell.
-
-`noctalia msg plugins enable kevin/herdr` does **not** work for a local plugin:
-it validates the id against the remote community catalogue, finds no `kevin/*`
-there, and reports `ok (exporting in background)` while doing nothing. Edit the
-array directly — with the shell stopped, or it will write its in-memory copy
-back over the change.
-
-Once registered, `panel.luau` is file-watched: edits are picked up on the next
-open, and only `plugin.toml` changes need a restart.
+`panel.luau` is file-watched: edits are picked up on the next open.
+`plugin.toml` changes are picked up on the next config reload
+(`noctalia msg config-reload`).

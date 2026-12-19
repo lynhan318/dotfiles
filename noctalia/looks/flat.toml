@@ -1,0 +1,31 @@
+# Flat look for Noctalia: square, opaque, edge-to-edge bars, no blur.
+#
+# These are exactly the values settings.toml held before the glass look (taken
+# from it on 2026-12-16), so including this file instead of glass.toml in
+# ../config.toml restores that look. Also set the capsule groups' `opacity`
+# back to 1.0 in settings.toml, and comment out the two glass includes at the
+# bottom of niri/config.kdl.
+
+[shell]
+corner_radius_scale = 0.0
+
+[bar.MainBar]
+compositor_blur = false
+margin_ends = 0
+radius = 0
+shadow = false
+
+[bar.Secondary]
+margin_ends = 0
+radius = 0
+shadow = false
+
+[dock]
+background_opacity = 1.0
+compositor_blur = false
+
+[notification]
+background_opacity = 1.0
+
+[osd]
+background_opacity = 1.0

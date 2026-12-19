@@ -70,9 +70,12 @@ binds { // === System & Overview ===
         spawn "noctalia" "msg" "plugin" "noctalia/screen_recorder:service" "all" "toggle";
     }
 
-    // Noctalia has no IPC color-picker / notepad / process-list equivalent.
-    // Re-enable these with an external tool if you want them:
-    // Mod+P hotkey-overlay-title="Color Picker" { spawn-sh "hyprpicker -a"; }
+    // Noctalia's own picker (5.7+), so no hyprpicker. It freezes every monitor
+    // and shows a zoomable loupe: click, Enter or Space copies the colour as
+    // #RRGGBB; arrow keys nudge one device pixel (ten with Shift).
+    Mod+P hotkey-overlay-title="Color Picker" {
+        spawn "noctalia" "msg" "color-pick";
+    }
 
     // === Security ===
     Mod+Ctrl+L hotkey-overlay-title="Lock Screen" {
@@ -121,7 +124,7 @@ binds { // === System & Overview ===
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }
 
     // === Focus Navigation ===
-    // hjkl works the same in the overview (Mod+Tab) as it does normally —
+    // hjkl works the same in the overview (Mod+Escape) as it does normally —
     // niri's overview is not a separate mode, so these binds stay live and the
     // zoomed-out view follows the focus.
     //

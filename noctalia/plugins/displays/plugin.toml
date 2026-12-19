@@ -13,7 +13,9 @@
 id = "kevin/displays"
 name = "Displays"
 version = "1.0.0"
-plugin_api = 5
+# 43 for the container colour roles (surface_container): 5.4.0 retired
+# surface_variant / outline as role names, and the new names need 43.
+plugin_api = 43
 author = "kevin"
 license = "MIT"
 dependencies = ["niri"]

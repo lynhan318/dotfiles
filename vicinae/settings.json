@@ -12,7 +12,15 @@
    "$schema": "https://vicinae.com/schemas/config.json",
    "theme": {
       "dark": {
-         "name": "nord"
+         "name": "noctalia"
+      }
+   },
+   "launcher_window": {
+      "opacity": 0.78,
+      "material": "blur",
+      "rounding": 0,
+      "compact_mode": {
+         "enabled": true
       }
    }
 }

@@ -13,10 +13,11 @@
 
 local NIRI = "niri"
 
---- runAsync's argv-table form needs plugin_api >= 24; the string form runs
---- through /bin/sh -c and works on every host, so commands are assembled by
---- hand. Single-quoted with the '"'"' escape, because an output key can be a
---- make/model/serial description with spaces in it.
+--- The manifest is past plugin_api 24, so runAsync's argv-table form is
+--- available, but every niri call still goes through this one string builder
+--- (run by /bin/sh -c): it works, and switching would touch every call site for
+--- no visible change. Single-quoted with the '"'"' escape, because an output
+--- key can be a make/model/serial description with spaces in it.
 local function quote(value)
   return "'" .. string.gsub(tostring(value), "'", "'\\''") .. "'"
 end
@@ -633,7 +634,7 @@ local function displayTile(output, index)
     align = "center",
     padding = 8,
     radius = 12,
-    fill = isSelected and "primary/0.18" or "surface_variant/0.25",
+    fill = isSelected and "primary/0.18" or "surface_container/0.25",
     onClick = function()
       onSelect(output.name)
     end,

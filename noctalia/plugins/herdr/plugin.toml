@@ -12,10 +12,11 @@
 id = "kevin/herdr"
 name = "Herdr Sessions"
 version = "1.0.0"
-# 9, not 5: ui.scroll is not available at 5 — a panel using it renders as a 0x0
-# surface with nothing logged, which is a miserable thing to debug. mini-docker
-# declares 9 and uses ui.scroll on this host, so this is a level known to work.
-plugin_api = 9
+# At least 9: ui.scroll is not available at 5 — a panel using it renders as a
+# 0x0 surface with nothing logged, which is a miserable thing to debug.
+# 43 on top of that for the container colour roles (surface_container): 5.4.0
+# retired surface_variant / outline as role names, and the new names need 43.
+plugin_api = 43
 author = "kevin"
 license = "MIT"
 tags = ["terminal", "session", "herdr", "development"]

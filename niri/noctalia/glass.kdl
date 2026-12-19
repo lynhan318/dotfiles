@@ -1,0 +1,132 @@
+// ============================================================================
+//  Glass look: frosted, square-cornered, floating bars.
+// ----------------------------------------------------------------------------
+//  An overlay on top of the flat base (layout.kdl, colors.kdl, the generated
+//  noctalia.kdl). config.kdl includes it near the end so every property set
+//  here wins; comment out its two includes there to go back to the flat look.
+//  Colours that should follow the wallpaper palette are NOT here: they live in
+//  ../glass-colors.kdl, which Noctalia renders from
+//  ~/.dotfiles/noctalia/templates/niri-glass/.
+//
+//  How the glass is built:
+//
+//  - Blur is on behind every window, but only shows where a window is
+//    translucent (Ghostty, Vicinae, Noctalia's surfaces). An opaque browser
+//    covers it completely. Tiled windows use niri's xray blur: one blurred copy
+//    of the wallpaper shared by everything, recomputed only when the wallpaper
+//    changes. Tiles never overlap, so what sits behind a tile *is* the
+//    wallpaper, and xray is both the cheap and the correct answer.
+//  - Floating windows sit on top of other windows, so they get real
+//    (non-xray) blur of whatever is underneath. niri marks that experimental:
+//    it drops out during open/close animations.
+//  - Square corners everywhere, as in the flat look: niri's base window rule
+//    (layout.kdl) already sets geometry-corner-radius 0, so nothing here rounds
+//    it, and blur, shadow and border all follow the square geometry. Noctalia's
+//    corner_radius_scale and bar radius are 0 to match (looks/glass.toml).
+//  - No focus ring. A 2 px solid border in the palette's primary marks the
+//    active window, and inactive windows get a faint hairline. That hairline
+//    edge is what makes a translucent pane read as glass rather than as a hole.
+//  - A soft drop shadow lifts windows off the wallpaper; inactive ones sit lower.
+// ============================================================================
+
+// Heavily frosted: wide enough that nothing behind a pane keeps a recognisable
+// shape, only colour. passes is what costs GPU, offset widens the radius for
+// free. The fourth pass is close to free for xray surfaces (tiles, bars),
+// because the wallpaper is blurred once and shared; it costs a little on the
+// non-xray ones (panels, toasts, floating windows). noise adds a little grain
+// so gradients don't band. Saturation above 1 gives glass its "vibrancy" on the
+// bar and panels; terminals turn it down again below.
+blur {
+    passes 4
+    offset 4
+    noise 0.035
+    saturation 1.7
+}
+
+layout {
+    // No gaps here: they come from layout.kdl (4 px), the same as the flat
+    // look. The floating bars' margin_edge / margin_ends in
+    // ~/.dotfiles/noctalia/looks/glass.toml are set to the same 4 px, so the bar
+    // lines up with the window edges. Change both together.
+
+    focus-ring {
+        off
+    }
+
+    // `on` is required: niri's border is off by default, and a border block
+    // without it stays off. The flat look never had a border at all; what
+    // showed there was the focus ring. Leaving this out (as the first version
+    // of this file did) means no window indicator whatsoever.
+    border {
+        on
+        width 2
+    }
+
+    shadow {
+        on
+        softness 30
+        spread 2
+        offset x=0 y=8
+        color "#00000070"
+        inactive-color "#00000038"
+    }
+
+}
+
+window-rule {
+    background-effect {
+        blur true
+    }
+}
+
+window-rule {
+    match is-floating=true
+
+    background-effect {
+        xray false
+    }
+
+    // Floating windows float: a deeper shadow sells it.
+    shadow {
+        softness 40
+        offset x=0 y=12
+        color "#00000080"
+    }
+}
+
+// Terminals: calm glass. A terminal is for reading text, so what shows through
+// is only a soft, muted wash of colour, never shapes and never other windows.
+// Must stay after the floating rule above, which it partly overrides.
+//
+//  - xray even when floating (the Mod+Shift+Return scratch terminal). Behind a
+//    terminal there is only ever the blurred wallpaper, never the smeared text
+//    of the window underneath, which moves and pulls the eye.
+//  - saturation below 1 mutes the wallpaper's colours where the rest of the
+//    glass boosts them.
+//  - less noise, so no grain sits behind the glyphs.
+//
+// How much shows through at all is Ghostty's `background-opacity`. The local.*
+// app-ids are the opt-in convention in config.kdl (local.maximized.herdr,
+// local.floating.terminal); in practice every one of them is a Ghostty window.
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    match app-id=r#"^local\."#
+
+    background-effect {
+        xray true
+        saturation 0.6
+        noise 0.015
+    }
+}
+
+// No `popups { background-effect { blur true } }` on purpose. GTK 4 popovers
+// with a pointing arrow are not rounded rectangles, and niri's blur would stick
+// out around the arrow (see niri's window-rules docs). Apps that want blurred
+// menus can ask for exactly-shaped blur themselves over ext-background-effect.
+
+// The Alt+Tab highlight frames window thumbnails; square like the windows.
+recent-windows {
+    highlight {
+        corner-radius 0
+    }
+}

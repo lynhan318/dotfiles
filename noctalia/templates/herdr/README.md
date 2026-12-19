@@ -83,30 +83,33 @@ app reloads the file live.
 | `colors.border` | `outline_variant` |
 
 herdr-app derives its other panel colors from these. Noctalia's catalog also
-ships a `herdr-app` community template that writes to the same path; leave it
-out of `community_ids` so the two don't race.
+ships `herdr` and `herdr-app` community templates that write to the same
+paths; keep both out of `community_ids` so they don't race these.
 
 ## Install
 
-Noctalia has no user-template source; custom templates must sit in the
-community-templates directory and be listed in `community_ids`. This folder is
-symlinked in so the dotfiles copy stays the source of truth:
-
-```sh
-ln -sfn ~/.dotfiles/noctalia/templates/herdr \
-    ~/.local/state/noctalia/community-templates/herdr
-```
-
-Then enable it — Settings → Templates, or in
-`~/.local/state/noctalia/settings.toml`:
+Nothing to link. Both entries are declared as **user templates** in
+`~/.dotfiles/noctalia/config.toml`, and being declared there is what enables
+them:
 
 ```toml
-[theme.templates]
-community_ids = [ "herdr", ... ]
+[theme.templates.user.herdr-dotfiles]
+input_path  = "~/.dotfiles/noctalia/templates/herdr/herdr.toml"
+output_path = "$XDG_CONFIG_HOME/herdr/noctalia-theme.toml"
+post_hook   = "bash ~/.dotfiles/noctalia/templates/herdr/apply.sh"
+
+[theme.templates.user.herdr-app-dotfiles]
+input_path  = "~/.dotfiles/noctalia/templates/herdr/herdr-app.json"
+output_path = "$XDG_CONFIG_HOME/herdr-app/themes/noctalia.json"
 ```
 
 Apply manually with `noctalia msg templates-apply`; Noctalia also re-runs it on
 every palette or theme-mode change.
 
-> If a Noctalia update ever prunes unknown folders from `community-templates`,
-> only the symlink is lost — re-run the `ln` above.
+This folder used to be symlinked into
+`~/.local/state/noctalia/community-templates/herdr` and listed in
+`community_ids`. That stopped being safe once the catalog gained its own `herdr`
+template. Noctalia downloaded the catalog's `herdr-colors.toml` through the
+link into this repo, and on 2026-12-16 it logged `file 'apply.sh' is untracked
+in the cache; skipping upstream update`: it was trying to overwrite this
+folder's files with the catalog's.

@@ -1,0 +1,113 @@
+# Noctalia's hand-written config: the base layer.
+#
+# Lives in the dotfiles repo; ~/.config/noctalia/config.toml is a symlink to it
+# (file-level, not the whole folder: Noctalia loads every *.toml in
+# ~/.config/noctalia/, and this repo folder also holds plugins/ and templates/).
+# Noctalia never rewrites files under ~/.config/noctalia/, so the link survives.
+# ./install.sh recreates the links; README.md lists what is kept.
+#
+# Changes made in the Settings window go to settings.toml next to this file
+# (~/.local/state/noctalia/settings.toml links to it), which loads last and
+# wins over this one. If a value here seems to be ignored, look there first.
+# Check both after an upgrade with `noctalia config validate`.
+
+# The look: looks/glass.toml or looks/flat.toml. Swap the file name to switch;
+# each file's header lists the other places that look touches. An absolute path
+# because a relative one resolves against ~/.config/noctalia, where this file
+# is only a symlink. Anything set below in this file wins over the include.
+[include]
+files = ["~/.dotfiles/noctalia/looks/glass.toml"]
+
+[shell]
+polkit_agent = true
+# Ctrl+A / Ctrl+E / Ctrl+W etc. in every Noctalia text field: launcher,
+# Settings, and the lock-screen password box.
+readline_shortcuts = true
+# Typing in niri's overview opens the launcher. Noctalia puts a tiny
+# keyboard-focus surface over the overview to do this, so plain-key overview
+# navigation can behave slightly differently; Alt+hjkl are niri binds and are
+# unaffected. A launcher opened this way closes when the overview does.
+niri_overview_type_to_launch_enabled = true
+# The other half of type-to-launch (5.4+): launching an app from the launcher
+# also closes the overview, so the new window shows up straight away instead of
+# needing an extra Escape. Only real launches (desktop entries and their actions)
+# do this; calculator or emoji results leave the overview open.
+niri_overview_close_on_launch_enabled = true
+
+# Three monitors: show new toasts and volume/brightness popups on the one being
+# worked on rather than a fixed one. A popup already visible stays where it is.
+[notification]
+follow_focused_output = true
+
+[osd]
+follow_focused_output = true
+
+# The bar clock. Without this block the widget falls back to the built-in
+# default, which is time-only: "{:%H:%M}".
+#
+# One placeholder, not several: the format is a std::format string given a
+# single time_point argument, so all the strftime fields live inside the one
+# {: ... } and literal text goes in there with them. A second {} would be a
+# missing-argument error, not a second field.
+[widget.clock]
+type = "clock"
+format = "{:%H:%M  %a %d %b}"
+tooltip_format = "{:%A, %d %B %Y}"
+
+# The repo's own plugins (kevin/herdr, kevin/displays), loaded straight from the
+# repo as a read-only `path` source: no symlinks into Noctalia's state folder,
+# which is app-owned and re-fetchable. A path source outranks the built-in
+# official/community sources, and the folder name is the part of the id after
+# the slash (plugins/herdr -> kevin/herdr). Which plugins are *on* is the
+# [plugins] enabled list in settings.toml.
+#
+# Declaring any [[plugins.source]] replaces the built-in list rather than adding
+# to it, so official and community are spelled out again here. Leave them out
+# and every plugin from them (screen_recorder, mini-docker, lid-guard) drops
+# off the bar as an "unrecognized widget type".
+[[plugins.source]]
+name     = "official"
+kind     = "git"
+location = "https://github.com/noctalia-dev/official-plugins"
+enabled  = true
+
+[[plugins.source]]
+name     = "community"
+kind     = "git"
+location = "https://github.com/noctalia-dev/community-plugins"
+enabled  = true
+
+[[plugins.source]]
+name     = "dotfiles"
+kind     = "path"
+location = "~/.dotfiles/noctalia/plugins"
+enabled  = true
+
+# The repo's herdr colour templates (see noctalia/templates/herdr/README.md),
+# declared as user templates: being declared here is what enables them.
+#
+# Not a community template any more. The community catalog now ships its own
+# "herdr" template, and a local folder of the same name symlinked into
+# ~/.local/state/noctalia/community-templates/ got the catalog's files
+# downloaded into it, i.e. into this repo, with this repo's apply.sh one catalog
+# update away from being overwritten. Keep "herdr" and "herdr-app" out of
+# [theme.templates] community_ids so the catalog copies don't race these.
+#
+# Absolute paths on purpose: relative ones resolve against the config file's
+# folder, and this file is reached through a symlink.
+[theme.templates.user.herdr-dotfiles]
+input_path  = "~/.dotfiles/noctalia/templates/herdr/herdr.toml"
+output_path = "$XDG_CONFIG_HOME/herdr/noctalia-theme.toml"
+post_hook   = "bash ~/.dotfiles/noctalia/templates/herdr/apply.sh"
+
+[theme.templates.user.herdr-app-dotfiles]
+input_path  = "~/.dotfiles/noctalia/templates/herdr/herdr-app.json"
+output_path = "$XDG_CONFIG_HOME/herdr-app/themes/noctalia.json"
+
+# Palette colours for the niri glass look (accent border, hairline edges, tab
+# indicator), rendered next to noctalia.kdl. niri reloads it on its own; no hook
+# needed. Harmless under the flat look: niri only reads it while glass is
+# included in niri/config.kdl.
+[theme.templates.user.niri-glass]
+input_path  = "~/.dotfiles/noctalia/templates/niri-glass/glass-colors.kdl"
+output_path = "$XDG_CONFIG_HOME/niri/glass-colors.kdl"

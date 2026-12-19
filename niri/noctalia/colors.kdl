@@ -1,10 +1,13 @@
 // Niri border / focus-ring colors for the Noctalia session.
 //
-// Noctalia does NOT auto-generate this file — these are static Everforest
-// values. If you want Noctalia to drive these from the active wallpaper
-// palette, add a niri template under
-// Noctalia Settings -> Templates that writes this file, then run
-// `noctalia msg templates-apply`.
+// Static Everforest values, hand-edited. Noctalia's built-in niri template is
+// enabled and writes ../noctalia.kdl, which config.kdl includes AFTER this
+// file, so every colour it declares (focus-ring, border, tab-indicator,
+// insert-hint, recent-windows highlight) overrides the matching one here.
+// What this file still decides on its own is what noctalia.kdl leaves out:
+// background-color, shadow and the tab-indicator placement. The colours below
+// are only a fallback for when that template is disabled. To beat a generated
+// colour, use colors-override.kdl, which is included last.
 
 layout {
     background-color "transparent"
